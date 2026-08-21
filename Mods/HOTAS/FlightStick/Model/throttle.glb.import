@@ -8268,5 +8268,4 @@ _subresources={
 }
 }
 gltf/naming_version=1
-gltf/embedded_image_handling=1
-gltf/texture_map_mode=0
+gltf/embedded_image_handling=2
