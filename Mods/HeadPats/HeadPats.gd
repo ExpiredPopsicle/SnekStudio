@@ -25,10 +25,18 @@ var first_frame_path : String = "":
 		
 		frames = SpriteFrames.new()
 		frames.set_animation_loop_mode(&"default", SpriteFrames.LOOP_LINEAR)
-		frames.set_animation_speed(&"default", 50.0)
+		frames.set_animation_speed(&"default", fps)
 		for p in frame_paths:
 			var image := Image.load_from_file(p)
 			frames.add_frame(&"default", ImageTexture.create_from_image(image))
+
+var fps: float = 20.0:
+	set(value):
+		if fps == value or is_nan(value) or value <= 0.0:
+			return
+		fps = value
+		if frames:
+			frames.set_animation_speed(&"default", value)
 
 var headpats_node: Node
 var frames: SpriteFrames
@@ -60,6 +68,14 @@ func _ready():
 					+ "Image Files;"
 					+ "image/bmp,image/jpeg,image/png,image/x-targa,image/x-tga,image/webp",
 			],
+		}
+	)
+	add_tracked_setting(
+		"fps",
+		"Frames per second",
+		{
+			"min": 0.1,
+			"max": 120.0,
 		}
 	)
 
