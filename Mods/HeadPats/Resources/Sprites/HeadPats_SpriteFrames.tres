@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=7 format=3 uid="uid://c6neld0rvb4he"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://c6neld0rvb4he"]
 
 [ext_resource type="Texture2D" uid="uid://dvs43oql2xf3k" path="res://Mods/HeadPats/Resources/Sprites/frame0000.png" id="1_kh34o"]
 [ext_resource type="Texture2D" uid="uid://dyfh2n4osw4yr" path="res://Mods/HeadPats/Resources/Sprites/frame0001.png" id="2_i2cdc"]
@@ -28,7 +28,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("6_8w5pp")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 20.0
 }]
