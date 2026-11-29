@@ -7,12 +7,14 @@ var lifetime : float = 5.0
 func set_parameters(
 	countdown: float,
 	frames: SpriteFrames,
+	fps: float,
 	sprite_position_offset: Vector3,
 	sprite_scale: float
 ) -> void:
 	lifetime = countdown
 	var sprite: AnimatedSprite3D = %AnimatedSprite3D
 	sprite.sprite_frames = frames if frames else default_frames
+	sprite.sprite_frames.set_animation_speed(&"default", fps)
 	sprite.position = sprite_position_offset
 	sprite.scale = Vector3(sprite_scale, sprite_scale, sprite_scale)
 

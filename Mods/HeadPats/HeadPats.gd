@@ -30,7 +30,6 @@ var first_frame_path : String = "":
 		
 		frames = SpriteFrames.new()
 		frames.set_animation_loop_mode(&"default", SpriteFrames.LOOP_LINEAR)
-		frames.set_animation_speed(&"default", fps)
 		for p in frame_paths:
 			var image := Image.load_from_file(p)
 			frames.add_frame(&"default", ImageTexture.create_from_image(image))
@@ -40,8 +39,6 @@ var fps: float = 20.0:
 		if fps == value or is_nan(value) or value <= 0.0:
 			return
 		fps = value
-		if frames:
-			frames.set_animation_speed(&"default", value)
 
 var headpats_node: Node
 var frames: SpriteFrames
@@ -51,7 +48,7 @@ func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, red
 		var skel = get_skeleton()
 		if skel:
 			headpats_node = headpats_scene.instantiate()
-			headpats_node.set_parameters(countdown, frames, sprite_position_offset, sprite_scale)
+			headpats_node.set_parameters(countdown, frames, fps, sprite_position_offset, sprite_scale)
 			skel.add_child(headpats_node)
 			add_autodelete_object(headpats_node)
 
