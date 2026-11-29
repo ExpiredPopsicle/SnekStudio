@@ -13,6 +13,7 @@ var first_frame_path : String = "":
 		if first_frame_path == path:
 			return
 		first_frame_path = path
+		frames = null
 		if not FileAccess.file_exists(path):
 			return
 		var frame_paths := [path]
