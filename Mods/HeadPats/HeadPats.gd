@@ -4,6 +4,10 @@ extends Mod_Base
 @export var redeem_name : String = "Give me headpats"
 @export var countdown : float = 5.0
 
+# legacy defaults, kept here to not break for folks who already use the mod
+var sprite_position_offset := Vector3(0.0, 0.2, 0.22)
+var sprite_scale := 0.025
+
 var first_frame_path : String = "":
 	set(path):
 		if first_frame_path == path:
@@ -46,9 +50,7 @@ func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, red
 		var skel = get_skeleton()
 		if skel:
 			headpats_node = headpats_scene.instantiate()
-			headpats_node.lifetime = countdown
-			if frames:
-				headpats_node.frames = frames
+			headpats_node.set_parameters(countdown, frames, sprite_position_offset, sprite_scale)
 			skel.add_child(headpats_node)
 			add_autodelete_object(headpats_node)
 
@@ -70,14 +72,9 @@ func _ready():
 			],
 		}
 	)
-	add_tracked_setting(
-		"fps",
-		"Frames per second",
-		{
-			"min": 0.1,
-			"max": 120.0,
-		}
-	)
+	add_tracked_setting("fps", "Frames per second", {"min": 0.1, "max": 120.0})
+	add_tracked_setting("sprite_position_offset", "Position offset")
+	add_tracked_setting("sprite_scale", "Scale", {"min": 0.001, "max": 10.0, "step": 0.001})
 
 func numbered_path_to_parts(path: String) -> Dictionary:
 	# safeguard to not overflow an int64

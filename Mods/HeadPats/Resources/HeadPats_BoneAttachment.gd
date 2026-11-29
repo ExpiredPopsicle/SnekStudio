@@ -1,10 +1,22 @@
 extends BoneAttachment3D
 
-@export var lifetime : float = 5.0
-@export var frames: SpriteFrames
+@export var default_frames: SpriteFrames
+
+var lifetime : float = 5.0
+
+func set_parameters(
+	countdown: float,
+	frames: SpriteFrames,
+	sprite_position_offset: Vector3,
+	sprite_scale: float
+) -> void:
+	lifetime = countdown
+	var sprite: AnimatedSprite3D = %AnimatedSprite3D
+	sprite.sprite_frames = frames if frames else default_frames
+	sprite.position = sprite_position_offset
+	sprite.scale = Vector3(sprite_scale, sprite_scale, sprite_scale)
 
 func _ready() -> void:
-	%AnimatedSprite3D.sprite_frames = frames
 	%AnimatedSprite3D.play()
 
 func _physics_process(delta):
