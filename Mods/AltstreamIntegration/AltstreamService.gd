@@ -86,10 +86,9 @@ func _on_event_received(_event: String, event_data: String) -> void:
 
 func _handle_message(data: Dictionary) -> void:
 	var message := _message_from_msg(data)
-	if data.has("sticker"):
-		var sticker_name : String = data["sticker"]["sticker_name"]
-		var sticker_url  : String = data["sticker"]["sticker_url"]
-		chat_sticker_received.emit(message.id, sticker_name, sticker_url)
+	if data["message"].has("sticker"):
+		var sticker: Dictionary = data["message"]["sticker"]
+		chat_sticker_received.emit(message.id, sticker["name"], sticker["url"])
 	else:
 		chat_message_received.emit(message, null, false)
 
