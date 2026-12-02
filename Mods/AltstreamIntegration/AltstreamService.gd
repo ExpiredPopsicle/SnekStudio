@@ -152,7 +152,7 @@ static func _user_from_msg(author: Dictionary) -> Altstream.User:
 	user.display_name = author["displayName"]
 	user.pronouns     = author.get("pronouns", "")
 	user.avatar_url   = author.get("image", "")
-	user.color        = _parse_color(author.get("color", ""))
+	user.color        = Color.html(author.get("color", "#ffffff"))
 
 	for role: int in Altstream.Role.values():
 		user.roles[role] = false
@@ -178,8 +178,3 @@ static func _role_from_string(s: String) -> Variant:
 		"follower"            : return Altstream.Role.FOLLOWER
 		"isBot"               : return Altstream.Role.BOT
 	return null
-
-static func _parse_color(value: String) -> Color:
-	if value.is_empty(): return Color.WHITE
-	var rgb := value.trim_prefix("#").hex_to_int()
-	return Color.hex((rgb << 16) | 0x000000FF)
