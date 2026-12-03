@@ -17,6 +17,7 @@ var sprite_position_offset := Vector3(0.0, 0.2, 0.22)
 var sprite_scale := 0.025
 
 var frames: SpriteFrames
+var frames_load_errors: PackedStringArray = []
 
 func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, redeem_title, _user_input):
 	if redeem_title == redeem_name:
@@ -49,9 +50,16 @@ func _ready():
 	add_tracked_setting("sprite_position_offset", "Position offset")
 	add_tracked_setting("sprite_scale", "Scale", {"min": 0.001, "max": 10.0, "step": 0.001})
 
+func check_configuration() -> PackedStringArray:
+	return frames_load_errors
+
 func on_frame_path_changed() -> void:
 	frames = null
+	frames_load_errors.clear()
+	if first_frame_path.is_empty():
+		return
 	if not FileAccess.file_exists(first_frame_path):
+		frames_load_errors.append("Missing image file %s" % first_frame_path)
 		return
 	var frame_paths := [first_frame_path]
 	var parts := numbered_path_to_parts(first_frame_path)
@@ -69,6 +77,9 @@ func on_frame_path_changed() -> void:
 	frames.set_animation_loop_mode(&"default", SpriteFrames.LOOP_LINEAR)
 	for p in frame_paths:
 		var image := Image.load_from_file(p)
+		if not image:
+			frames_load_errors.append("Failed to load image from %s" % p)
+			continue
 		frames.add_frame(&"default", ImageTexture.create_from_image(image))
 
 func numbered_path_to_parts(path: String) -> Dictionary:
