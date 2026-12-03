@@ -16,7 +16,7 @@ func set_parameters(
 	sprite.sprite_frames = frames if frames else default_frames
 	sprite.sprite_frames.set_animation_speed(&"default", fps)
 	sprite.position = sprite_position_offset
-	sprite.scale = Vector3(sprite_scale, sprite_scale, sprite_scale)
+	sprite.scale = Vector3.ONE * sprite_scale
 
 func _ready() -> void:
 	%AnimatedSprite3D.play()

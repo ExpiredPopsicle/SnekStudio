@@ -4,53 +4,28 @@ extends Mod_Base
 @export var redeem_name : String = "Give me headpats"
 @export var countdown : float = 5.0
 
-# legacy defaults, kept here to not break for folks who already use the mod
-var sprite_position_offset := Vector3(0.0, 0.2, 0.22)
-var sprite_scale := 0.025
-
 var first_frame_path : String = "":
 	set(path):
 		if first_frame_path == path:
 			return
 		first_frame_path = path
-		frames = null
-		if not FileAccess.file_exists(path):
-			return
-		var frame_paths := [path]
-		var parts := numbered_path_to_parts(path)
-		var filelist := get_files_in_directory(path.get_base_dir())
-		parts["number"] += 1
-		while number_fits_digits(parts["number"], parts["digits"]):
-			var new_path := numbered_path_from_parts(parts)
-			if new_path in filelist:
-				frame_paths.append(new_path)
-			else:
-				break
-			parts["number"] += 1
-		
-		frames = SpriteFrames.new()
-		frames.set_animation_loop_mode(&"default", SpriteFrames.LOOP_LINEAR)
-		for p in frame_paths:
-			var image := Image.load_from_file(p)
-			frames.add_frame(&"default", ImageTexture.create_from_image(image))
+		on_frame_path_changed()
 
-var fps: float = 20.0:
-	set(value):
-		if fps == value or is_nan(value) or value <= 0.0:
-			return
-		fps = value
+var fps: float = 20.0
+# settings with legacy defaults, kept here to not break for folks who already use the mod
+var sprite_position_offset := Vector3(0.0, 0.2, 0.22)
+var sprite_scale := 0.025
 
-var headpats_node: Node
 var frames: SpriteFrames
 
 func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, redeem_title, _user_input):
 	if redeem_title == redeem_name:
 		var skel = get_skeleton()
 		if skel:
-			headpats_node = headpats_scene.instantiate()
-			headpats_node.set_parameters(countdown, frames, fps, sprite_position_offset, sprite_scale)
-			skel.add_child(headpats_node)
-			add_autodelete_object(headpats_node)
+			var new_node = headpats_scene.instantiate()
+			new_node.set_parameters(countdown, frames, fps, sprite_position_offset, sprite_scale)
+			skel.add_child(new_node)
+			add_autodelete_object(new_node)
 
 func _ready():
 	add_tracked_setting("redeem_name", "Redeem name", {"is_redeem" : true})
@@ -74,25 +49,42 @@ func _ready():
 	add_tracked_setting("sprite_position_offset", "Position offset")
 	add_tracked_setting("sprite_scale", "Scale", {"min": 0.001, "max": 10.0, "step": 0.001})
 
-func numbered_path_to_parts(path: String) -> Dictionary:
-	# safeguard to not overflow an int64
-	const MAX_DIGITS: int = 18
-	var basename := path.get_basename()
-	var digits := 0
-	for i in MAX_DIGITS:
-		if not basename[- 1 - i].is_valid_int():
+func on_frame_path_changed() -> void:
+	frames = null
+	if not FileAccess.file_exists(first_frame_path):
+		return
+	var frame_paths := [first_frame_path]
+	var parts := numbered_path_to_parts(first_frame_path)
+	var filelist := get_files_in_directory(first_frame_path.get_base_dir())
+	parts["number"] += 1
+	while uint_fits_digits(parts["number"], parts["digits"]):
+		var new_path := numbered_path_from_parts(parts)
+		if new_path in filelist:
+			frame_paths.append(new_path)
+		else:
 			break
-		digits += 1
+		parts["number"] += 1
+	
+	frames = SpriteFrames.new()
+	frames.set_animation_loop_mode(&"default", SpriteFrames.LOOP_LINEAR)
+	for p in frame_paths:
+		var image := Image.load_from_file(p)
+		frames.add_frame(&"default", ImageTexture.create_from_image(image))
+
+func numbered_path_to_parts(path: String) -> Dictionary:
+	var basename := path.get_basename()
+	# max 18 digits to avoid overflowing an int64
+	var found := RegEx.create_from_string("[0-9]{0,18}$").search(basename)
 	return {
-		"basename" : basename.substr(0, basename.length() - digits),
+		"basename" : basename.substr(0, found.get_start()),
 		"ext" : path.get_extension(),
-		"digits" : digits,
-		"number" : int(basename.substr(basename.length() - digits)),
+		"digits" : found.get_string().length(),
+		"number" : int(found.get_string()),
 	}
 
 func numbered_path_from_parts(parts: Dictionary) -> String:
 	var number_str := String.num_int64(parts["number"]).pad_zeros(parts["digits"])
 	return "%s%s.%s" % [parts["basename"], number_str, parts["ext"]]
 
-func number_fits_digits(num: int, digits: int) -> bool:
-	return String.num_int64(num).length() <= digits
+func uint_fits_digits(num: int, digits: int) -> bool:
+	return num < (10 ** digits)
