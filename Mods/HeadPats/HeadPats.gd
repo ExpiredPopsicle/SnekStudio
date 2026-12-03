@@ -6,8 +6,7 @@ extends Mod_Base
 
 var first_frame_path : String = "":
 	set(path):
-		if first_frame_path == path:
-			return
+		if first_frame_path == path: return
 		first_frame_path = path
 		on_frame_path_changed()
 
