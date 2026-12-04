@@ -4,6 +4,8 @@ extends Mod_Base
 @export var redeem_name : String = "Give me headpats"
 @export var countdown : float = 5.0
 
+@onready var audio_player: AudioStreamPlayer = %AudioStreamPlayer
+
 var first_frame_path : String = "":
 	set(path):
 		if first_frame_path == path: return
@@ -18,8 +20,15 @@ var sprite_scale := 0.025
 
 var always_in_front := false
 
+var sound_path: String = "":
+	set(path):
+		if sound_path == path: return
+		sound_path = path
+		on_sound_path_changed()
+
 var frames: SpriteFrames
 var frames_load_errors: PackedStringArray = []
+var sound_load_error: String = ""
 
 func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, redeem_title, _user_input):
 	if redeem_title == redeem_name:
@@ -31,6 +40,7 @@ func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, red
 			)
 			skel.add_child(new_node)
 			add_autodelete_object(new_node)
+			audio_player.play()
 
 func _ready():
 	add_tracked_setting("redeem_name", "Redeem name", {"is_redeem" : true})
@@ -64,9 +74,39 @@ func _ready():
 	add_tracked_setting("sprite_position_offset", "Position offset")
 	add_tracked_setting("sprite_scale", "Scale", {"min": 0.001, "max": 10.0, "step": 0.001})
 	add_tracked_setting("always_in_front", "Always in front")
+	
+	add_tracked_setting(
+		"sound_path",
+		"Sound effect",
+		{
+			"is_fileaccess" : true,
+			"file_filters" : [
+				"*.oga,*.ogg,*.mp3,*.wav,*.wave;"
+					+ "Audio Files;"
+					+ "audio/ogg,audio/vorbis,audio/mpeg,audio/wav,audio/wave,audio/x-wav",
+			],
+		}
+	)
+	var box := HBoxContainer.new()
+	var sound_play_button := Button.new()
+	sound_play_button.text = "Test"
+	sound_play_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sound_play_button.pressed.connect(audio_player.play)
+	box.add_child(sound_play_button)
+	var sound_stop_button := Button.new()
+	sound_stop_button.text = "Stop"
+	sound_stop_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sound_stop_button.pressed.connect(audio_player.stop)
+	box.add_child(sound_stop_button)
+	get_settings_window().add_child(box)
+	
+	on_sound_path_changed()
 
 func check_configuration() -> PackedStringArray:
-	return frames_load_errors
+	var errors := frames_load_errors.duplicate()
+	if not sound_load_error.is_empty():
+		errors.append(sound_load_error)
+	return errors
 
 func on_frame_path_changed() -> void:
 	frames = null
@@ -96,6 +136,31 @@ func on_frame_path_changed() -> void:
 			frames_load_errors.append("Failed to load image from %s" % p)
 			continue
 		frames.add_frame(&"default", ImageTexture.create_from_image(image))
+
+func on_sound_path_changed() -> void:
+	sound_load_error = ""
+	if not audio_player:
+		return
+	audio_player.stream = null
+	if sound_path.is_empty():
+		return
+	if not FileAccess.file_exists(sound_path):
+		sound_load_error = "Missing sound file %s" % sound_path
+		return
+	
+	var stream
+	# *sigh* why do we have to do this
+	match sound_path.get_extension().to_lower():
+		"oga", "ogg":
+			stream = AudioStreamOggVorbis.load_from_file(sound_path)
+		"mp3":
+			stream = AudioStreamMP3.load_from_file(sound_path)
+		"wav", "wave":
+			stream = AudioStreamWAV.load_from_file(sound_path)
+	if !stream:
+		sound_load_error = "Failed to load sound from %s" % sound_path
+		return
+	audio_player.stream = stream
 
 func numbered_path_to_parts(path: String) -> Dictionary:
 	var basename := path.get_basename()
