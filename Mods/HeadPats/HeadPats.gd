@@ -38,6 +38,7 @@ func _ready():
 		"countdown", "Seconds active",
 		{"min" : 0.0,
 		 "max" : 3600.0})
+	
 	add_tracked_setting(
 		"first_frame_path",
 		"Image (first frame)",
@@ -50,6 +51,15 @@ func _ready():
 			],
 		}
 	)
+	var first_frame_path_desc := Label.new()
+	first_frame_path_desc.text = (
+		"If the file name ends in a number (e.g. anim00.png), "
+		+ "files with subsequent numbers (e.g. anim01.png, anim02.png, ...) "
+		+ "will be loaded to form an animation."
+	)
+	first_frame_path_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
+	get_settings_window().add_child(first_frame_path_desc)
+	
 	add_tracked_setting("fps", "Frames per second", {"min": 0.1, "max": 120.0})
 	add_tracked_setting("sprite_position_offset", "Position offset")
 	add_tracked_setting("sprite_scale", "Scale", {"min": 0.001, "max": 10.0, "step": 0.001})
