@@ -9,7 +9,8 @@ func set_parameters(
 	frames: SpriteFrames,
 	fps: float,
 	sprite_position_offset: Vector3,
-	sprite_scale: float
+	sprite_scale: float,
+	always_in_front: bool,
 ) -> void:
 	lifetime = countdown
 	var sprite: AnimatedSprite3D = %AnimatedSprite3D
@@ -17,6 +18,7 @@ func set_parameters(
 	sprite.sprite_frames.set_animation_speed(&"default", fps)
 	sprite.position = sprite_position_offset
 	sprite.scale = Vector3.ONE * sprite_scale
+	sprite.no_depth_test = always_in_front
 
 func _ready() -> void:
 	%AnimatedSprite3D.play()

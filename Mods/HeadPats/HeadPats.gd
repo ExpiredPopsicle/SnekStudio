@@ -11,9 +11,12 @@ var first_frame_path : String = "":
 		on_frame_path_changed()
 
 var fps: float = 20.0
+
 # settings with legacy defaults, kept here to not break for folks who already use the mod
 var sprite_position_offset := Vector3(0.0, 0.2, 0.22)
 var sprite_scale := 0.025
+
+var always_in_front := false
 
 var frames: SpriteFrames
 var frames_load_errors: PackedStringArray = []
@@ -23,7 +26,9 @@ func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, red
 		var skel = get_skeleton()
 		if skel:
 			var new_node = headpats_scene.instantiate()
-			new_node.set_parameters(countdown, frames, fps, sprite_position_offset, sprite_scale)
+			new_node.set_parameters(
+				countdown, frames, fps, sprite_position_offset, sprite_scale, always_in_front
+			)
 			skel.add_child(new_node)
 			add_autodelete_object(new_node)
 
@@ -48,6 +53,7 @@ func _ready():
 	add_tracked_setting("fps", "Frames per second", {"min": 0.1, "max": 120.0})
 	add_tracked_setting("sprite_position_offset", "Position offset")
 	add_tracked_setting("sprite_scale", "Scale", {"min": 0.001, "max": 10.0, "step": 0.001})
+	add_tracked_setting("always_in_front", "Always in front")
 
 func check_configuration() -> PackedStringArray:
 	return frames_load_errors
