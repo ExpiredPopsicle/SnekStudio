@@ -13,11 +13,9 @@ var first_frame_path : String = "":
 		on_frame_path_changed()
 
 var fps: float = 20.0
-
 # settings with legacy defaults, kept here to not break for folks who already use the mod
 var sprite_position_offset := Vector3(0.0, 0.2, 0.22)
 var sprite_scale := 0.025
-
 var always_in_front := false
 
 var sound_path: String = "":
@@ -44,10 +42,7 @@ func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, red
 
 func _ready():
 	add_tracked_setting("redeem_name", "Redeem name", {"is_redeem" : true})
-	add_tracked_setting(
-		"countdown", "Seconds active",
-		{"min" : 0.0,
-		 "max" : 3600.0})
+	add_tracked_setting("countdown", "Seconds active", {"min" : 0.0, "max" : 3600.0})
 	
 	add_tracked_setting(
 		"first_frame_path",
@@ -63,9 +58,9 @@ func _ready():
 	)
 	var first_frame_path_desc := Label.new()
 	first_frame_path_desc.text = (
-		"If the file name ends in a number (e.g. anim00.png), "
-		+ "files with subsequent numbers (e.g. anim01.png, anim02.png, ...) "
-		+ "will be loaded to form an animation."
+		"If the file name ends in a number (e.g. pat00.png), "
+			+ "files with subsequent numbers (e.g. pat01.png, pat02.png, ...) "
+			+ "will also be loaded to form an animation."
 	)
 	first_frame_path_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 	get_settings_window().add_child(first_frame_path_desc)
@@ -157,6 +152,7 @@ func on_sound_path_changed() -> void:
 			stream = AudioStreamMP3.load_from_file(sound_path)
 		"wav", "wave":
 			stream = AudioStreamWAV.load_from_file(sound_path)
+
 	if !stream:
 		sound_load_error = "Failed to load sound from %s" % sound_path
 		return
