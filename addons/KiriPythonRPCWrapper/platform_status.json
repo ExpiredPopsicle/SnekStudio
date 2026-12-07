@@ -1,16 +1,16 @@
 {
   "platforms": {
     "Linux-arm64": {
-      "complete_filename": "cpython-3.14.10+20261123-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
-      "download_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261123/cpython-3.14.10%2B20261123-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
-      "file_size": 30875996.0,
-      "sort": "cpython-00000003-00000014-00000010-20261123-aarch64-unknown-linux-gnu-install_only_stripped-tar-gz"
+      "complete_filename": "cpython-3.13.18+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "download_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "file_size": 29727685.0,
+      "sort": "cpython-00000003-00000013-00000018-20261201-aarch64-unknown-linux-gnu-install_only_stripped-tar-gz"
     },
     "Linux-x86_64": {
-      "complete_filename": "cpython-3.14.10+20261123-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
-      "download_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261123/cpython-3.14.10%2B20261123-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
-      "file_size": 36967869.0,
-      "sort": "cpython-00000003-00000014-00000010-20261123-x86_64-unknown-linux-gnu-install_only_stripped-tar-gz"
+      "complete_filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "download_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "file_size": 35668434.0,
+      "sort": "cpython-00000003-00000013-00000018-20261201-x86_64-unknown-linux-gnu-install_only_stripped-tar-gz"
     },
     "Windows-arm64": {
       "complete_filename": "cpython-3.14.10+20261123-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
