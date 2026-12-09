@@ -8,18 +8,21 @@ var _platform_list : Array = [
 	"Linux-x86_64",
 	"Linux-arm64",
 	"Windows-x86_64",
-	"macOS-x86_64",
+	"Windows-arm64",
 	"macOS-arm64",
 ]
 
-# See here for platform mappings?
-#   https://pip.pypa.io/en/stable/cli/pip_download/
+# See here for platform mappings
+#   https://packaging.python.org/en/latest/specifications/platform-compatibility-tags/
+# pip platform tags per target platform.
+# we need to have multiple for linux since,
+# basically no one can agree on glibc support terms or actually needing a libc *sobs*
 var platform_to_pip_mapping : Dictionary = {
-	"Windows-x86_64" : "win_amd64",
-	"Linux-x86_64" : "manylinux2014_x86_64",
-	"Linux-arm64" : "manylinux2014_aarch64",
-	"macOS-x86_64" : "macosx_11_0_universal2", # FIXME: Find something that works here. (macOS x86_64)
-	"macOS-arm64": "macosx_10_9_arm64"
+	"Windows-x86_64" : ["win_amd64"],
+	"Windows-arm64" : ["win_arm64"],
+	"Linux-x86_64" : ["manylinux_2_28_x86_64", "manylinux2014_x86_64", "linux_x86_64"],
+	"Linux-arm64" : ["manylinux_2_28_aarch64", "manylinux2014_aarch64", "linux_aarch64"],
+	"macOS-arm64" : ["macosx_11_0_arm64"],
 }
 
 # Last processed asset list (either from cache or GitHub).
@@ -214,7 +217,7 @@ func _process(_delta : float):
 
 func _enable_button(buttons: Dictionary, platform_name: String, text: String) -> void:
 	match platform_name:
-		"macOS-x86_64":
+		"Windows-arm64":
 			buttons[platform_name].text = "Not Supported"
 			buttons[platform_name].disabled = true
 			return
@@ -477,8 +480,6 @@ func _on_button_download_requirements_pressed(platform_name : String) -> void:
 	_update_platform_ui()
 
 func _pip_args(platform_name: String, target_download_directory: String, global_requirements_path: String) -> Array[String]:
-	var platform = platform_to_pip_mapping[platform_name]
-
 	# FIXME: Maybe specify Python version.
 	match platform_name:
 		"macOS-arm64":
@@ -494,13 +495,15 @@ func _pip_args(platform_name: String, target_download_directory: String, global_
 				"-r", global_requirements_path
 				]
 		_:
-			return [
+			var pip_args : Array[String] = [
 				"-m", "pip", "download",
-				"--platform=" + platform,
 				"--only-binary=:all:",
 				"-d", target_download_directory,
 				"-r", global_requirements_path
 				]
+			for platform_tag : String in platform_to_pip_mapping[platform_name]:
+				pip_args.append("--platform=" + platform_tag)
+			return pip_args
 
 func download_platform_requirements(platform_name : String, automated : bool = false) -> bool:
 	_load_platform_status()
