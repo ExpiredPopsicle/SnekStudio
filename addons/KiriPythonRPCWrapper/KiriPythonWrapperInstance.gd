@@ -44,12 +44,13 @@ func _init(python_file_path : String):
 func _get_python_executable():
 	return _build_wrangler.get_runtime_python_executable_system_path()
 
-func _get_wrapper_script():
-	# FIXME: Paths will be different for builds.
-	var script_path = self.get_script().get_path()
-	var script_dirname = script_path.get_base_dir()
-	return ProjectSettings.globalize_path( \
-		script_dirname + "/KiriPythonRPCWrapper_start.py")
+# TODO: Dead code?
+# func _get_wrapper_script():
+# 	# FIXME: Paths will be different for builds.
+# 	var script_path = self.get_script().get_path()
+# 	var script_dirname = script_path.get_base_dir()
+# 	return ProjectSettings.globalize_path( \
+# 		script_dirname + "/KiriPythonRPCWrapper_start.py")
 
 func _get_wrapper_cache_path() -> String:
 	return _build_wrangler._get_cache_path_godot().path_join("packaged_scripts")
@@ -301,11 +302,11 @@ func stop_process():
 		communication_packet_socket = null
 
 	if _child_process_thread != null:
-		# FIXME: This will currently block forever, despite the sockets having been closed?
-		#        Skipping may not be ideal but seems mostly non-problematic. It does however
-		#        result in a warning being printed to the output. Figure out how to cleanly
-		#        close the python process?
-		# _child_process_thread.wait_to_finish()
+		# This blocks the app process until the child was closed.
+		# In the worst case, it'll freeze the app, but then we can always wait
+		# for the OS to allow the user to force-close it, which would get rid
+		# of the client python process as well.
+		_child_process_thread.wait_to_finish()
 		_child_process_thread = null
 
 func call_rpc_callback(method : String, args : Variant, callback = null) -> int:
