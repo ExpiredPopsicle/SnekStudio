@@ -24,6 +24,12 @@ var sound_path: String = "":
 		sound_path = path
 		on_sound_path_changed()
 
+var sound_volume_db: float = -10.0:
+	set(value):
+		sound_volume_db = value
+		if audio_player:
+			audio_player.volume_db = value
+
 var frames: SpriteFrames
 var frames_load_errors: PackedStringArray = []
 var sound_load_error: String = ""
@@ -95,7 +101,14 @@ func _ready():
 	box.add_child(sound_stop_button)
 	get_settings_window().add_child(box)
 	
+	add_tracked_setting(
+		"sound_volume_db",
+		"Sound effect volume (dB)",
+		{"min": -30.0, "max": 10.0, "step": 1.0}
+	)
+	
 	on_sound_path_changed()
+	audio_player.volume_db = sound_volume_db
 
 func check_configuration() -> PackedStringArray:
 	var errors := frames_load_errors.duplicate()
