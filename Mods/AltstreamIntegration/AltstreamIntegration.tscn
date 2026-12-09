@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://boc64vxmfj6p1"]
 
 [ext_resource type="Script" uid="uid://c58yo0fjvx0dy" path="res://Mods/AltstreamIntegration/AltstreamIntegration.gd" id="1_jpfc6"]
-[ext_resource type="Script" uid="uid://nu2r7luhe2r6" path="res://addons/altstreamer-godot/altstream_chat_client.gd" id="2_acm14"]
+[ext_resource type="Script" uid="uid://nu2r7luhe2r6" path="res://Mods/AltstreamIntegration/altstreamer-godot/altstream_chat_client.gd" id="2_acm14"]
 
 [node name="AltstreamIntegration" type="Node3D" unique_id=282699300]
 script = ExtResource("1_jpfc6")
