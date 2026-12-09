@@ -774,7 +774,7 @@ class MediaPipeTracker:
 
 
 # ----------------------------------------------------------------------
-mediapipe_controller =  MediaPipeTracker()
+mediapipe_controller = None
 
 
 # ----------------------------------------------------------------------
@@ -782,14 +782,17 @@ mediapipe_controller =  MediaPipeTracker()
 
 def start_tracker():
     global mediapipe_controller
+    if mediapipe_controller == None: mediapipe_controller = MediaPipeTracker()
     mediapipe_controller.start_tracker()
 
 def stop_tracker():
     global mediapipe_controller
+    assert(mediapipe_controller != None)
     mediapipe_controller.stop_tracker()
 
 def update_settings(new_settings_dict):
     global mediapipe_controller
+    if mediapipe_controller == None: mediapipe_controller = MediaPipeTracker()
     mediapipe_controller.update_settings(new_settings_dict)
 
 
