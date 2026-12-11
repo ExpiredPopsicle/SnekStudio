@@ -1,3 +1,6 @@
 [submodule "addons/TwitchGD4"]
 	path = addons/TwitchGD4
 	url = https://github.com/ExpiredPopsicle/TwitchGD4.git
+[submodule "Mods/AltstreamIntegration/altstreamer-godot"]
+	path = Mods/AltstreamIntegration/altstreamer-godot
+	url = https://codeberg.org/copygirl/altstreamer-godot.git
