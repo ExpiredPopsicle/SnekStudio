@@ -14,6 +14,8 @@ Hubble the Wolverine - https://gulo.dev
 
 Lain
 
+Outfrost - https://outfrost.name
+
 WileJan
 
 Elliesaur - https://ellie.au

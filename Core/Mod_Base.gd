@@ -410,7 +410,7 @@ func get_mod_path():
 
 func get_files_in_directory(
 	path, include_files=true,
-	include_dirs=false, suffix_filter=""):
+	include_dirs=false, suffix_filter="") -> Array:
 
 	# List of directories to (attempt to) search.
 	var folders_to_search = [

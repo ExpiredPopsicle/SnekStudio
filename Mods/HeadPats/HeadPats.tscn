@@ -6,3 +6,7 @@
 [node name="HeadPats" type="Node3D" unique_id=1190577831]
 script = ExtResource("1_27bfs")
 headpats_scene = ExtResource("2_cnxw1")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1556137671]
+unique_name_in_owner = true
+volume_db = -20.0
