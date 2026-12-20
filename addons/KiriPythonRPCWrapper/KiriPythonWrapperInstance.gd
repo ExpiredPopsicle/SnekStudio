@@ -62,7 +62,7 @@ func _get_wrapper_script_cache_path() -> String:
 ##
 ## FIXME: For now, use force_unpack_extras in development and after an update to
 ## get updates to the wrapper script and Project-specific Python code.
-func setup_python(force_unpack_extras : bool = false):
+func setup_python(force_unpack_extras : bool = false, skip_whl_install : bool = false):
 
 	# Determine if we need to purge the cache based on what we're expecting to
 	# see version-wise vs what's actually represented there.
@@ -135,7 +135,7 @@ func setup_python(force_unpack_extras : bool = false):
 
 	# Run pip to install packages from .whl files.
 	var successfully_ran_pip_setup : bool = false
-	if needs_setup:
+	if needs_setup and not skip_whl_install:
 
 		# Get a list of all the wheel files.
 		var wheels_path : String = _build_wrangler._get_cache_path_godot().path_join("packaged_scripts/addons/KiriPythonRPCWrapper/Wheels")
