@@ -508,11 +508,12 @@ func _pip_args(platform_name: String, target_download_directory: String, global_
 func download_platform_requirements(platform_name : String, automated : bool = false) -> bool:
 	_load_platform_status()
 
-	var download_path : String = get_script().resource_path.get_base_dir().path_join("../Wheels")
+	# addons/KiriPythonRPCWrapper/Wheels
+	var download_path : String = get_script().resource_path.get_base_dir().get_base_dir().path_join("Wheels")
 
 	print("Unpacking Python...")
 	var python_instance : KiriPythonWrapperInstance = KiriPythonWrapperInstance.new("")
-	if python_instance.setup_python(true) == false:
+	if python_instance.setup_python(true, true) == false:
 		if not automated:
 			OS.alert("You need to download a Python build for your host platform first!")
 		push_error("You need to download a Python build for your host platform first!")
@@ -559,5 +560,13 @@ func download_platform_requirements(platform_name : String, automated : bool = f
 			this_platform_download_path.path_join("requirements.txt"),
 			FileAccess.WRITE)
 	last_requirements_file.store_string(_platform_status["requirements"])
+
+	# FIXME: We run setup again so whl installation will run with new downloaded requirements
+	# setup_python should probably just be split into two functions: python setup and whl install
+	if python_instance.setup_python(true, false) == false:
+		if not automated:
+			OS.alert("Could not install all python requirements!")
+		push_error("Could not install all python requirements!")
+		return false
 
 	return true
