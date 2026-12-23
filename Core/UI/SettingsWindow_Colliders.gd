@@ -173,7 +173,7 @@ func setup_for_current_model() -> void:
 	_update_bone_visibility_recursive(hierarchy.get_root())
 
 	var model: Node3D = _get_app_root().get_model()
-	var secondary: VRMSecondary = model.get_node_or_null("secondary")
+	var secondary:= model.get_node_or_null("secondary") as VRMSecondary
 	if secondary != null:
 		# Mark bones as "spring bones" if they are defined as such in the VRM.
 		for spring_bone in secondary.spring_bones:
