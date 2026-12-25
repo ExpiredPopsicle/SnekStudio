@@ -9,7 +9,7 @@ class BonePair:
 		bottom_index = -1;
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var skel: Skeleton3D = get_skeleton()
 
 	var bone_pairs: Dictionary

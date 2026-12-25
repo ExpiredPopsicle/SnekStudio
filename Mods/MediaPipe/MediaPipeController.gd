@@ -856,7 +856,7 @@ func _update_hand(hand, parsed_data):
 
 func _update_hand_tracker(
 	delta, hand_data, parsed_data, score_threshold, score_exponent,
-	model_origin_offset, hand_origin_multiplier, skel,
+	model_origin_offset, hand_origin_multiplier, _skel,
 	delta_scale):
 
 	var time_since_last_update = hand_time_since_last_update[hand_data["index"]]
