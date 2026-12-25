@@ -39,7 +39,7 @@ func _ready():
 	add_tracked_setting("apply_hips_offset_to_skeleton", "Apply hip offset to skeleton")
 	add_tracked_setting("apply_hips_offset_to_bone", "Apply hip offset to bone")
 
-	recording_path = get_app().get_config_location().path_join("vmc_recording.json")
+	recording_path = SnekStudioMain.get_config_location().path_join("vmc_recording.json")
 	add_tracked_setting("recording_path", "Recorded packets file",
 	{"is_fileaccess": true, "file_filters": PackedStringArray(["*.json"])})
 

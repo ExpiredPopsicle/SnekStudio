@@ -4,8 +4,6 @@ extends Node3D
 var mods: SnekStudioMods:
 	get: return %Mods
 
-var _mods_running = false
-
 var hide_window_decorations_with_ui : bool = false
 
 # TODO (multiplayer): Make this dictionary per-model.

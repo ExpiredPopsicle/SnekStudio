@@ -91,7 +91,7 @@ func _ready():
 	tracker_python_process = KiriPythonWrapperInstance.new( \
 		script_dirname.path_join("/_tracker/Project/new_tracker.py"))
 
-	tracker_python_process.set_cache_path(get_app().get_cache_location())
+	tracker_python_process.set_cache_path(SnekStudioMain.get_cache_location())
 
 	print("Setting up Python...")
 	if not tracker_python_process.setup_python(false):
@@ -856,7 +856,7 @@ func _update_hand(hand, parsed_data):
 
 func _update_hand_tracker(
 	delta, hand_data, parsed_data, score_threshold, score_exponent,
-	model_origin_offset, hand_origin_multiplier, skel,
+	model_origin_offset, hand_origin_multiplier, _skel,
 	delta_scale):
 
 	var time_since_last_update = hand_time_since_last_update[hand_data["index"]]
