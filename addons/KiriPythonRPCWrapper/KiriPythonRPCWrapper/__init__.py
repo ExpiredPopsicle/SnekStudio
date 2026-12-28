@@ -7,6 +7,7 @@ import time
 import json
 import traceback
 import os
+import signal
 
 import KiriPacketSocket
 
@@ -193,4 +194,7 @@ except Exception as e:
     # FIXME: Do we really need this now that we have "proper" error
     # handling that sends stuff back to the Godot app?
     time.sleep(1)
+    # HACK: python process fails to shut down properly on Windows
+    # this ensures termination by killing itself
+    os.kill(os.getpid(), signal.SIGTERM)
     raise e
