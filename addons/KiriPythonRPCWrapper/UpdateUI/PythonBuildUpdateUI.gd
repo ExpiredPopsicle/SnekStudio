@@ -479,8 +479,7 @@ func _on_button_download_requirements_pressed(platform_name : String) -> void:
 	download_platform_requirements(platform_name)
 	_update_platform_ui()
 
-func _pip_args(platform_name: String, target_download_directory: String, global_requirements_path: String) -> Array[String]:
-	# FIXME: Maybe specify Python version.
+func _pip_args(platform_name: String, target_download_directory: String, global_requirements_path: String, python_version: String = "") -> Array[String]:
 	match platform_name:
 		"macOS-arm64":
 			if OS.get_name() != "macOS":
@@ -503,7 +502,13 @@ func _pip_args(platform_name: String, target_download_directory: String, global_
 				]
 			for platform_tag : String in platform_to_pip_mapping[platform_name]:
 				pip_args.append("--platform=" + platform_tag)
+			if python_version != "":
+				pip_args.append("--python-version=" + python_version)
 			return pip_args
+
+func _python_version_from_archive_filename(archive_filename : String) -> String:
+	var match : RegExMatch = RegEx.create_from_string("-([\\d.]+)\\+").search(archive_filename)
+	return match.strings[1]
 
 func download_platform_requirements(platform_name : String, automated : bool = false) -> bool:
 	_load_platform_status()
@@ -546,7 +551,9 @@ func download_platform_requirements(platform_name : String, automated : bool = f
 	var global_requirements_path = ProjectSettings.globalize_path(requirements_path)
 	var target_download_directory = ProjectSettings.globalize_path(this_platform_download_path)
 
-	var pip_download_arguments = _pip_args(platform_name, target_download_directory, global_requirements_path)
+	var python_version = _python_version_from_archive_filename(_platform_status["platforms"][platform_name]["complete_filename"])
+	print("Python version: ", python_version)
+	var pip_download_arguments = _pip_args(platform_name, target_download_directory, global_requirements_path, python_version)
 	var exit_code: int = python_instance.execute_python(pip_download_arguments, output, true, true)
 
 	if exit_code != 0:
