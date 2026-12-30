@@ -69,19 +69,41 @@ func on_ui_change_item(action : int, item : Dictionary, old_item : Dictionary):
 		_remove_key_action_by_item(item)
 
 		# Adjust our input map.
-		var action_event_count = len(InputMap.action_get_events(KEYBIND_PREFIX + item["action_name"]))
-		if action_event_count <= 1:
-			# Delete the entire action.
-			print_log("Deleting the entire action for %s" % item["action_name"])
-			InputMap.erase_action(KEYBIND_PREFIX + item["action_name"])
-		else:
-			# Delete just our event.
-			var key_event = _create_key_event(item)
-			if key_event != null:
-				print_log("Deleting just our event for %s" % item["action_name"])
-				InputMap.action_erase_event(KEYBIND_PREFIX + item["action_name"], key_event)
+		_release_action(item["action_name"], item)
 
 	save_settings()
+
+func _release_action(action : String, item : Dictionary) -> void:
+	# Do not release empty.
+	if action == "":
+		return
+	if not InputMap.has_action(KEYBIND_PREFIX + action):
+		return
+
+	# Check if other items still use the action or the same key event.
+	var action_in_use : bool = false
+	var event_in_use : bool = false
+	for i in key_actions:
+		if i["action_name"] != action:
+			continue
+		action_in_use = true
+		if i["key"] == item["key"] \
+		   and i.get("modifier_alt", false) == item.get("modifier_alt", false) \
+		   and i.get("modifier_ctrl", false) == item.get("modifier_ctrl", false) \
+		   and i.get("modifier_meta", false) == item.get("modifier_meta", false) \
+		   and i.get("modifier_shift", false) == item.get("modifier_shift", false):
+			event_in_use = true
+
+	# Delete just our event.
+	var key_event = _create_key_event(item)
+	if key_event != null and not event_in_use:
+		print_log("Deleting just our event for %s" % action)
+		InputMap.action_erase_event(KEYBIND_PREFIX + action, key_event)
+
+	# Delete the entire action.
+	if not action_in_use:
+		print_log("Deleting the entire action for %s" % action)
+		InputMap.erase_action(KEYBIND_PREFIX + action)
 
 func _create_key_event(item : Dictionary) -> InputEventKey:
 	var key : int = item["key"]
@@ -126,9 +148,7 @@ func _update_action(new_item : Dictionary, old_item : Dictionary) -> void:
 	if new_action != old_action:
 		print_log("New item action name (%s) is different from the old (%s)." % 
 					[new_action, old_action])
-		var existing_events = InputMap.action_get_events(KEYBIND_PREFIX + old_action)
-		if old_action != "" and len(existing_events) < 1:
-			InputMap.erase_action(KEYBIND_PREFIX + old_action)
+		_release_action(old_action, old_item)
 		_create_action(new_item)
 	elif new_key != old_key \
 		 or new_item["modifier_alt"] != old_item["modifier_alt"] \
@@ -138,19 +158,7 @@ func _update_action(new_item : Dictionary, old_item : Dictionary) -> void:
 		print_log("New item key is not the same as the old key.")
 		if old_key != -1:
 			print_log("Old item key is not unassigned. Removing the old item key event.")
-			var old_key_event = _create_key_event(old_item)
-			if new_action == "":
-				# We need to cycle through all actions and events
-				# and find where the key is used and remove it.
-				for action_name in InputMap.get_actions():
-					if not action_name.begins_with(KEYBIND_PREFIX):
-						continue
-					if not InputMap.event_is_action(old_key_event, action_name, true):
-						continue
-					print("Removing orphan event from %s action" % action_name)
-					InputMap.action_erase_event(action_name, old_key_event)
-			else:
-				InputMap.action_erase_event(KEYBIND_PREFIX + new_action, old_key_event)
+			_release_action(new_action, old_item)
 
 		print_log("Adding event for the action name with the correct key.")
 
@@ -180,8 +188,9 @@ func _input(event : InputEvent) -> void:
 			#set_status("Pong!")
 
 func _get_key_action_by_item(item : Dictionary):
+	# Match the item by reference, other items can have the same values.
 	for i in key_actions:
-		if i["key"] == item["key"] and i["action_name"] == item["action_name"]:
+		if is_same(i, item):
 			return i
 	return null
 
@@ -194,10 +203,11 @@ func _update_key_action_by_item(item : Dictionary, new_item : Dictionary) -> boo
 	return false
 
 func _remove_key_action_by_item(item : Dictionary) -> bool:
-	var index = key_actions.find(item)
-	if index >= 0:
-		key_actions.remove_at(index)
-		return true
+	# Match the item by reference, other items can have the same values.
+	for index in len(key_actions):
+		if is_same(key_actions[index], item):
+			key_actions.remove_at(index)
+			return true
 	return false
 
 func _add_actions() -> void:
