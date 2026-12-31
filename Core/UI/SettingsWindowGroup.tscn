@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c6e15slpt0o7x"]
 
-[ext_resource type="Script" uid="uid://c2cx3j1m336px" path="res://Core/UI/SettingsWindowGroup.gd" id="1_2cmcf"]
+[ext_resource type="Script" uid="uid://dex3x1r7i8yqy" path="res://Core/UI/SettingsWindowGroup.gd" id="1_2cmcf"]
 [ext_resource type="Texture2D" uid="uid://d3mbo5a4poijq" path="res://Core/UI/Images/icon_collapsible_open.png" id="2_4wbec"]
 [ext_resource type="Texture2D" uid="uid://l1xrk53vhbb" path="res://Core/UI/Images/icon_collapsible_closed.png" id="3_f6m0g"]
 
