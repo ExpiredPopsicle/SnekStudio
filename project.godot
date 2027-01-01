@@ -20,7 +20,7 @@ run/main_scene="res://Core/Main.tscn"
 config/use_custom_user_dir=true
 config/features=PackedStringArray("4.7", "Forward Plus")
 run/max_fps=60
-boot_splash/bg_color=Color(1, 1, 1, 1)
+boot_splash/bg_color=Color(0.125, 0.125, 0.125, 1)
 boot_splash/image="res://Core/UI/Images/logo.png"
 config/icon="res://Core/UI/Images/kiri_smug.png"
 
